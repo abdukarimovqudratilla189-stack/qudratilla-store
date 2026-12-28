@@ -1,24 +1,299 @@
-index.html
-<!doctype html>
+<!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>QUDRATILLA.Store</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Qudratilla — Donat Do‘koni</title>
   <style>
-    body{font-family:sans-serif;background:#111;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0}
-    .box{background:#1c1c1c;padding:24px;border-radius:14px;max-width:360px;width:90%;text-align:center}
-    .card{font-size:20px;letter-spacing:1px;background:#2a2a2a;padding:12px;border-radius:10px;margin:14px 0}
-    button{padding:10px 16px;border:0;border-radius:8px;cursor:pointer;font-weight:600}
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: radial-gradient(circle at top left, #1e293b, #0d0f12 45%, #090a0d 100%);
+      color: #f3f4f6;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 0 20px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 18px;
+    }
+    header h1 {
+      font-size: 22px; letter-spacing: 0.4px;
+      background: linear-gradient(90deg, #ffffff, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      font-size: 12px; padding: 6px 12px; border-radius: 999px; font-weight: 600;
+    }
+    .search-box { margin-bottom: 18px; }
+    .search-box input {
+      width: 100%; padding: 13px 16px; border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(23, 26, 33, 0.85);
+      color: #fff; font-size: 14px; outline: none;
+      backdrop-filter: blur(8px);
+    }
+    .search-box input:focus { border-color: #38bdf8; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+    }
+    .game-card {
+      background: rgba(23, 26, 33, 0.85);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 18px 12px; text-align: center; cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+      backdrop-filter: blur(6px);
+    }
+    .game-card:hover {
+      border-color: #38bdf8;
+      background: rgba(30, 41, 59, 0.9);
+      transform: translateY(-2px);
+    }
+    .game-icon { font-size: 30px; margin-bottom: 8px; }
+    .game-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .game-currency { font-size: 12px; color: #9ca3af; }
+
+    /* Modal / To'lov oynasi */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.active { display: flex; }
+    .modal {
+      width: 100%; max-width: 420px;
+      background: #14171f;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px; padding: 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-header h2 { font-size: 18px; }
+    .close-btn {
+      background: rgba(255,255,255,0.08); color: #fff; border: 0; width: 32px; height: 32px;
+      border-radius: 10px; cursor: pointer; font-size: 18px;
+    }
+    .step-label { font-size: 12px; color: #9ca3af; margin: 12px 0 6px; display: block; }
+    input.field {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.12); background: #0b0d12; color: #fff; font-size: 14px; outline: none;
+    }
+    input.field:focus { border-color: #38bdf8; }
+    .packs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .pack {
+      background: #0b0d12; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px;
+      padding: 11px; text-align: center; cursor: pointer; font-size: 13px;
+    }
+    .pack.selected { border-color: #38bdf8; background: rgba(56, 189, 248, 0.12); }
+    .pack strong { display: block; font-size: 14px; margin-bottom: 2px; }
+    .btn {
+      width: 100%; border: 0; border-radius: 12px; padding: 13px;
+      font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 14px;
+    }
+    .btn-primary {
+      background: linear-gradient(90deg, #38bdf8, #2563eb);
+      color: #ffffff;
+    }
+    .btn-secondary { background: rgba(255,255,255,0.08); color: #fff; margin-top: 8px; }
+
+    .payment-box {
+      background: #0b0d12; border: 1px solid rgba(255,255,255,0.1); border-radius: 14px;
+      padding: 16px; margin-top: 10px; text-align: center;
+    }
+    .summary { font-size: 13px; color: #cbd5e1; margin-bottom: 12px; line-height: 1.6; }
+    .card-number {
+      font-size: 19px; font-weight: 700; letter-spacing: 1px;
+      padding: 12px; background: #171a21; border-radius: 12px; margin-bottom: 12px; user-select: all;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    .status { font-size: 13px; color: #4ade80; min-height: 18px; margin-top: 8px; text-align: center; }
+    .error { color: #f87171; font-size: 12px; margin-top: 6px; min-height: 16px; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h2>QUDRATILLA.Store</h2>
-    <p>Donat uchun karta:</p>
-    <div class="card" id="card">5440810019265023</div>
-    <button onclick="navigator.clipboard.writeText(document.getElementById('card').innerText)">Nusxalash</button>
+  <div class="container">
+    <header>
+      <h1>Qudratilla</h1>
+      <span class="badge">20 ta Top O‘yin</span>
+    </header>
+
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="O‘yin nomini qidiring..." />
+    </div>
+
+    <div class="grid" id="gamesGrid"></div>
   </div>
+
+  <!-- Donat va To'lov oynasi -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">O‘yin nomi</h2>
+        <button class="close-btn" id="closeModal" type="button">×</button>
+      </div>
+
+      <!-- 1-bosqich: ID va paket -->
+      <div id="stepSelect">
+        <label class="step-label" for="playerId">O‘yinchi ID (yoki nickname)</label>
+        <input type="text" id="playerId" class="field" placeholder="Masalan: 123456789" />
+
+        <span class="step-label">Paketni tanlang</span>
+        <div class="packs" id="packsGrid"></div>
+
+        <div class="error" id="formError"></div>
+        <button class="btn btn-primary" id="toPaymentBtn" type="button">To‘lov bo‘limiga o‘tish</button>
+      </div>
+
+      <!-- 2-bosqich: Karta orqali to'lov -->
+      <div id="stepPayment" class="hidden">
+        <div class="payment-box">
+          <div class="summary" id="orderSummary"></div>
+          <div class="step-label" style="margin-top:0;">To‘lov uchun karta raqam:</div>
+          <div class="card-number" id="cardNumber">5440810019265023</div>
+          <button class="btn btn-primary" id="copyCardBtn" type="button" style="margin-top:0;">Kartani nusxalash</button>
+          <div class="status" id="copyStatus"></div>
+        </div>
+        <button class="btn btn-secondary" id="backBtn" type="button">Orqaga qaytish</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CARD_NUMBER = "5440810019265023";
+
+    const games = [
+      { name: "Standoff 2", icon: "🔫", currency: "Gold", packs: [["100 Gold", "15 000 so‘m"], ["500 Gold", "70 000 so‘m"], ["1000 Gold", "135 000 so‘m"], ["3000 Gold", "390 000 so‘m"]] },
+      { name: "PUBG Mobile", icon: "🪖", currency: "UC", packs: [["60 UC", "13 000 so‘m"], ["325 UC", "65 000 so‘m"], ["660 UC", "128 000 so‘m"], ["1800 UC", "320 000 so‘m"]] },
+      { name: "Free Fire", icon: "🔥", currency: "Diamond", packs: [["100 Olmos", "14 000 so‘m"], ["310 Olmos", "39 000 so‘m"], ["520 Olmos", "65 000 so‘m"], ["1060 Olmos", "125 000 so‘m"]] },
+      { name: "Mobile Legends", icon: "⚔️", currency: "Diamond", packs: [["86 Olmos", "22 000 so‘m"], ["172 Olmos", "43 000 so‘m"], ["344 Olmos", "85 000 so‘m"], ["706 Olmos", "170 000 so‘m"]] },
+      { name: "Brawl Stars", icon: "⭐", currency: "Gems", packs: [["30 Gem", "28 000 so‘m"], ["80 Gem", "69 000 so‘m"], ["170 Gem", "139 000 so‘m"], ["360 Gem", "275 000 so‘m"]] },
+      { name: "Roblox", icon: "🧱", currency: "Robux", packs: [["80 Robux", "16 000 so‘m"], ["400 Robux", "68 000 so‘m"], ["800 Robux", "132 000 so‘m"], ["1700 Robux", "260 000 so‘m"]] },
+      { name: "Minecraft", icon: "⛏️", currency: "Minecoins", packs: [["320 Coin", "28 000 so‘m"], ["960 Coin", "75 000 so‘m"], ["1720 Coin", "129 000 so‘m"], ["3500 Coin", "250 000 so‘m"]] },
+      { name: "Genshin Impact", icon: "✨", currency: "Genesis", packs: [["60 Genesis", "14 000 so‘m"], ["300 Genesis", "65 000 so‘m"], ["980 Genesis", "195 000 so‘m"], ["1980 Genesis", "380 000 so‘m"]] },
+      { name: "Call of Duty Mobile", icon: "🎯", currency: "CP", packs: [["80 CP", "14 000 so‘m"], ["420 CP", "65 000 so‘m"], ["880 CP", "129 000 so‘m"], ["2400 CP", "320 000 so‘m"]] },
+      { name: "Clash Royale", icon: "👑", currency: "Gems", packs: [["80 Gem", "15 000 so‘m"], ["500 Gem", "69 000 so‘m"], ["1200 Gem", "135 000 so‘m"], ["2500 Gem", "265 000 so‘m"]] },
+      { name: "Clash of Clans", icon: "🛡️", currency: "Gems", packs: [["80 Gem", "15 000 so‘m"], ["500 Gem", "69 000 so‘m"], ["1200 Gem", "135 000 so‘m"], ["2500 Gem", "265 000 so‘m"]] },
+      { name: "Fortnite", icon: "🪂", currency: "V-Bucks", packs: [["1000 V-Bucks", "115 000 so‘m"], ["2800 V-Bucks", "295 000 so‘m"], ["5000 V-Bucks", "485 000 so‘m"], ["13500 V-Bucks", "1 150 000 so‘m"]] },
+      { name: "Valorant", icon: "💥", currency: "VP", packs: [["475 VP", "65 000 so‘m"], ["1000 VP", "130 000 so‘m"], ["2050 VP", "255 000 so‘m"], ["3650 VP", "440 000 so‘m"]] },
+      { name: "CS2", icon: "💣", currency: "Steam", packs: [["5$", "68 000 so‘m"], ["10$", "132 000 so‘m"], ["20$", "260 000 so‘m"], ["50$", "645 000 so‘m"]] },
+      { name: "Dota 2", icon: "🐉", currency: "Steam", packs: [["5$", "68 000 so‘m"], ["10$", "132 000 so‘m"], ["20$", "260 000 so‘m"], ["50$", "645 000 so‘m"]] },
+      { name: "EA FC Mobile", icon: "⚽", currency: "FC Points", packs: [["100 Point", "15 000 so‘m"], ["500 Point", "68 000 so‘m"], ["1050 Point", "130 000 so‘m"], ["2200 Point", "255 000 so‘m"]] },
+      { name: "eFootball", icon: "🥅", currency: "Coins", packs: [["130 Coin", "16 000 so‘m"], ["550 Coin", "65 000 so‘m"], ["1040 Coin", "125 000 so‘m"], ["2130 Coin", "245 000 so‘m"]] },
+      { name: "Apex Legends", icon: "⚡", currency: "Coins", packs: [["1000 Coin", "130 000 so‘m"], ["2150 Coin", "255 000 so‘m"], ["4350 Coin", "495 000 so‘m"], ["11500 Coin", "1 200 000 so‘m"]] },
+      { name: "Honkai: Star Rail", icon: "🌌", currency: "Shards", packs: [["60 Shard", "14 000 so‘m"], ["300 Shard", "65 000 so‘m"], ["980 Shard", "195 000 so‘m"], ["1980 Shard", "380 000 so‘m"]] },
+      { name: "Rocket League", icon: "🚗", currency: "Credits", packs: [["500 Credit", "68 000 so‘m"], ["1100 Credit", "135 000 so‘m"], ["3000 Credit", "325 000 so‘m"], ["6500 Credit", "640 000 so‘m"]] }
+    ];
+
+    const gamesGrid = document.getElementById("gamesGrid");
+    const searchInput = document.getElementById("searchInput");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalTitle = document.getElementById("modalTitle");
+    const closeModal = document.getElementById("closeModal");
+    const packsGrid = document.getElementById("packsGrid");
+    const playerIdInput = document.getElementById("playerId");
+    const formError = document.getElementById("formError");
+    const stepSelect = document.getElementById("stepSelect");
+    const stepPayment = document.getElementById("stepPayment");
+    const toPaymentBtn = document.getElementById("toPaymentBtn");
+    const backBtn = document.getElementById("backBtn");
+    const orderSummary = document.getElementById("orderSummary");
+    const copyCardBtn = document.getElementById("copyCardBtn");
+    const copyStatus = document.getElementById("copyStatus");
+
+    let currentGame = null;
+    let selectedPack = null;
+
+    function renderGames(filter = "") {
+      gamesGrid.innerHTML = "";
+      const q = filter.trim().toLowerCase();
+      games
+        .filter(g => g.name.toLowerCase().includes(q) || g.currency.toLowerCase().includes(q))
+        .forEach(game => {
+          const card = document.createElement("div");
+          card.className = "game-card";
+          card.innerHTML = `
+            <div class="game-icon">${game.icon}</div>
+            <div class="game-name">${game.name}</div>
+            <div class="game-currency">${game.currency}</div>
+          `;
+          card.addEventListener("click", () => openGameModal(game));
+          gamesGrid.appendChild(card);
+        });
+    }
+
+    function openGameModal(game) {
+      currentGame = game;
+      selectedPack = game.packs[0];
+      modalTitle.textContent = `${game.icon} ${game.name}`;
+      playerIdInput.value = "";
+      formError.textContent = "";
+      copyStatus.textContent = "";
+      stepSelect.classList.remove("hidden");
+      stepPayment.classList.add("hidden");
+
+      packsGrid.innerHTML = "";
+      game.packs.forEach((pack, i) => {
+        const el = document.createElement("div");
+        el.className = "pack" + (i === 0 ? " selected" : "");
+        el.innerHTML = `<strong>${pack[0]}</strong><span>${pack[1]}</span>`;
+        el.addEventListener("click", () => {
+          document.querySelectorAll(".pack").forEach(p => p.classList.remove("selected"));
+          el.classList.add("selected");
+          selectedPack = pack;
+        });
+        packsGrid.appendChild(el);
+      });
+
+      modalBackdrop.classList.add("active");
+    }
+
+    toPaymentBtn.addEventListener("click", () => {
+      const id = playerIdInput.value.trim();
+      if (!id) {
+        formError.textContent = "Iltimos, o‘yinchi ID ni kiriting.";
+        return;
+      }
+      formError.textContent = "";
+      orderSummary.innerHTML = `
+        <strong>${currentGame.name}</strong><br>
+        ID: <strong>${id}</strong><br>
+        Paket: <strong>${selectedPack[0]}</strong> — <strong>${selectedPack[1]}</strong>
+      `;
+      stepSelect.classList.add("hidden");
+      stepPayment.classList.remove("hidden");
+    });
+
+    backBtn.addEventListener("click", () => {
+      stepPayment.classList.add("hidden");
+      stepSelect.classList.remove("hidden");
+    });
+
+    copyCardBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(CARD_NUMBER);
+        copyStatus.textContent = "Karta raqami nusxalandi!";
+      } catch {
+        copyStatus.textContent = "Qo‘lda nusxalang: " + CARD_NUMBER;
+      }
+    });
+
+    closeModal.addEventListener("click", () => modalBackdrop.classList.remove("active"));
+    modalBackdrop.addEventListener("click", e => {
+      if (e.target === modalBackdrop) modalBackdrop.classList.remove("active");
+    });
+    searchInput.addEventListener("input", e => renderGames(e.target.value));
+
+    renderGames();
+  </script>
 </body>
 </html>
+
 
