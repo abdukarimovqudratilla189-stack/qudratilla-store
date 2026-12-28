@@ -36,12 +36,19 @@
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
     .game-card {
       background: rgba(23, 26, 33, 0.92); border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 16px; overflow: hidden; cursor: pointer;
+      border-radius: 16px; overflow: hidden; cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease;
     }
-    .game-art { height: 104px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900; color: #fff; }
+    .game-card:hover { transform: translateY(-2px); border-color: rgba(56,189,248,0.45); }
+    .game-art {
+      height: 118px; display: flex; align-items: center; justify-content: center;
+      font-size: 24px; font-weight: 900; color: #fff; position: relative; overflow: hidden;
+    }
+    .game-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 2; }
+    .game-art span { position: relative; z-index: 1; text-shadow: 0 2px 8px rgba(0,0,0,0.6); }
     .game-info { padding: 11px 10px 13px; text-align: center; }
     .game-name { font-size: 13.5px; font-weight: 700; margin-bottom: 3px; }
     .game-currency { font-size: 11.5px; color: #94a3b8; }
+    .empty-state { grid-column: 1 / -1; text-align: center; padding: 32px; color: #94a3b8; }
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
@@ -51,7 +58,8 @@
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .close-btn { background: rgba(255,255,255,0.08); color: #fff; border: 0; width: 32px; height: 32px; border-radius: 10px; cursor: pointer; font-size: 18px; }
     .step-label { font-size: 12px; color: #9ca3af; margin: 10px 0 5px; display: block; }
-    input.field { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: #0b0d12; color: #fff; font-size: 14px; }
+    input.field { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: #0b0d12; color: #fff; font-size: 14px; outline: none; }
+    input.field:focus { border-color: #38bdf8; }
     .packs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
     .pack { background: #0b0d12; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 11px; text-align: center; cursor: pointer; font-size: 13px; }
     .pack.selected { border-color: #38bdf8; background: rgba(56, 189, 248, 0.12); }
@@ -60,8 +68,8 @@
     .btn-success { background: #16a34a; color: #fff; }
     .btn-secondary { background: rgba(255,255,255,0.08); color: #fff; }
     .payment-box { background: #0b0d12; border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 15px; margin-top: 8px; text-align: center; }
-    .card-number { font-size: 19px; font-weight: 700; padding: 11px; background: #171a21; border-radius: 12px; margin-bottom: 10px; }
-    .status { font-size: 13px; color: #4ade80; min-height: 18px; margin-top: 8px; }
+    .card-number { font-size: 19px; font-weight: 700; padding: 11px; background: #171a21; border-radius: 12px; margin-bottom: 10px; letter-spacing: 1px; }
+    .status { font-size: 13px; color: #4ade80; min-height: 18px; margin-top: 8px; word-break: break-word; }
     .error { color: #f87171; font-size: 12px; margin-top: 6px; min-height: 16px; }
     .hidden { display: none; }
   </style>
@@ -79,11 +87,11 @@
     <div class="grid" id="gamesGrid"></div>
   </div>
 
-  <div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
       <div class="modal-header">
         <h2 id="modalTitle">O‘yin nomi</h2>
-        <button class="close-btn" id="closeModal" type="button">×</button>
+        <button class="close-btn" id="closeModal" type="button" aria-label="Yopish">×</button>
       </div>
       <div id="stepSelect">
         <label class="step-label" for="playerGmail">Gmail manzilingiz</label>
@@ -119,18 +127,187 @@
   <script>
     const CARD_NUMBER = "544081001926";
     const games = [
-      ["Standoff 2", "SO2", "Gold", "#b45309"], ["PUBG Mobile", "PUBG", "UC", "#a16207"],
-      ["Free Fire", "FF", "Olmos", "#b91c1c"], ["Mobile Legends", "MLBB", "Olmos", "#1d4ed8"],
-      ["Brawl Stars", "BS", "Gem", "#ea580c"], ["Roblox", "RBX", "Robux", "#334155"],
-      ["Minecraft", "MC", "Coin", "#15803d"], ["Genshin Impact", "GI", "Genesis", "#4338ca"],
-      ["COD Mobile", "CODM", "CP", "#475569"], ["Clash Royale", "CR", "Gem", "#2563eb"],
-      ["Clash of Clans", "COC", "Gem", "#c2410c"], ["Fortnite", "FN", "V-Bucks", "#7e22ce"],
-      ["Valorant", "VAL", "VP", "#be123c"], ["CS2", "CS2", "Steam", "#0f766e"],
-      ["Dota 2", "D2", "Steam", "#991b1b"], ["EA FC Mobile", "FC", "Point", "#047857"],
-      ["eFootball", "EF", "Coin", "#0369a1"], ["Apex Legends", "APEX", "Coin", "#9f1239"],
-      ["Honkai: Star Rail", "HSR", "Shard", "#4f46e5"], ["Rocket League", "RL", "Credit", "#0284c7"]
+      ["Standoff 2", "SO2", "Gold", "linear-gradient(135deg,#b45309,#78350f)", "4346.jpg"],
+      ["PUBG Mobile", "PUBG", "UC", "linear-gradient(135deg,#ca8a04,#713f12)", ""],
+      ["Free Fire", "FF", "Olmos", "linear-gradient(135deg,#dc2626,#7f1d1d)", ""],
+      ["Mobile Legends", "MLBB", "Olmos", "linear-gradient(135deg,#2563eb,#1e3a8a)", ""],
+      ["Brawl Stars", "BS", "Gem", "linear-gradient(135deg,#ea580c,#7c2d12)", ""],
+      ["Roblox", "RBX", "Robux", "linear-gradient(135deg,#475569,#1e293b)", ""],
+      ["Minecraft", "MC", "Coin", "linear-gradient(135deg,#16a34a,#14532d)", ""],
+      ["Genshin Impact", "GI", "Genesis", "linear-gradient(135deg,#4f46e5,#312e81)", ""],
+      ["COD Mobile", "CODM", "CP", "linear-gradient(135deg,#64748b,#0f172a)", ""],
+      ["Clash Royale", "CR", "Gem", "linear-gradient(135deg,#3b82f6,#1d4ed8)", ""],
+      ["Clash of Clans", "COC", "Gem", "linear-gradient(135deg,#d97706,#78350f)", ""],
+      ["Fortnite", "FN", "V-Bucks", "linear-gradient(135deg,#9333ea,#4c1d95)", ""],
+      ["Valorant", "VAL", "VP", "linear-gradient(135deg,#e11d48,#881337)", ""],
+      ["CS2", "CS2", "Steam", "linear-gradient(135deg,#0d9488,#134e4a)", ""],
+      ["Dota 2", "D2", "Steam", "linear-gradient(135deg,#b91c1c,#450a0a)", ""],
+      ["EA FC Mobile", "FC", "Point", "linear-gradient(135deg,#059669,#064e3b)", ""],
+      ["eFootball", "EF", "Coin", "linear-gradient(135deg,#0284c7,#0c4a6e)", ""],
+      ["Apex Legends", "APEX", "Coin", "linear-gradient(135deg,#be123c,#4c0519)", ""],
+      ["Honkai: Star Rail", "HSR", "Shard", "linear-gradient(135deg,#6366f1,#312e81)", ""],
+      ["Rocket League", "RL", "Credit", "linear-gradient(135deg,#0ea5e9,#0369a1)", ""]
     ];
-    const packs = [["60/100", "15 000 so‘m"], ["300", "70 000 so‘m"], ["1000", "135 000 so‘m"], ["3000", "390 000 so‘m"]];
+    const packs = [
+      ["60/100", "15 000 so‘m"],
+      ["300", "70 000 so‘m"],
+      ["1000", "135 000 so‘m"],
+      ["3000", "390 000 so‘m"]
+    ];
 
     const gamesGrid = document.getElementById("gamesGrid");
-    const searchInput = document.getElementById("searchInput
+    const searchInput = document.getElementById("searchInput");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const playerGmailInput = document.getElementById("playerGmail");
+    const playerIdInput = document.getElementById("playerId");
+    const cardNumberBox = document.getElementById("cardNumberBox");
+    cardNumberBox.textContent = CARD_NUMBER;
+
+    let currentGame = null;
+    let selectedPack = packs[0];
+    let lastReceipt = "";
+
+    function escapeHtml(text) {
+      return String(text).replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function renderGames(q = "") {
+      const f = q.trim().toLowerCase();
+      const filtered = games
+        .map((game, idx) => ({ game, idx }))
+        .filter(({ game: [n, t, c] }) => `${n} ${t} ${c}`.toLowerCase().includes(f));
+
+      if (!filtered.length) {
+        gamesGrid.innerHTML = `<div class="empty-state">Mos o‘yin topilmadi.</div>`;
+        return;
+      }
+
+      gamesGrid.innerHTML = filtered.map(({ game: [name, tag, currency, bg, img], idx }) => `
+        <div class="game-card" data-idx="${idx}">
+          <div class="game-art" style="background:${bg}">
+            <span>${escapeHtml(tag)}</span>
+            ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(name)}" loading="lazy" onerror="this.remove()" />` : ""}
+          </div>
+          <div class="game-info">
+            <div class="game-name">${escapeHtml(name)}</div>
+            <div class="game-currency">${escapeHtml(currency)}</div>
+          </div>
+        </div>
+      `).join("");
+
+      gamesGrid.querySelectorAll(".game-card").forEach(el => {
+        el.onclick = () => openModal(games[Number(el.dataset.idx)]);
+      });
+    }
+
+    function openModal(game) {
+      currentGame = game;
+      selectedPack = packs[0];
+      document.getElementById("modalTitle").textContent = game[0];
+      playerGmailInput.value = localStorage.getItem("qd_gmail") || "";
+      playerIdInput.value = "";
+      document.getElementById("formError").textContent = "";
+      document.getElementById("copyStatus").textContent = "";
+      document.getElementById("receiptStatus").textContent = "";
+      document.getElementById("stepSelect").classList.remove("hidden");
+      document.getElementById("stepPayment").classList.add("hidden");
+      document.getElementById("stepStatus").classList.add("hidden");
+
+      const packsGrid = document.getElementById("packsGrid");
+      packsGrid.innerHTML = packs
+        .map((p, i) => `<div class="pack ${i === 0 ? "selected" : ""}"><strong>${escapeHtml(p[0])} ${escapeHtml(game[2])}</strong><br>${escapeHtml(p[1])}</div>`)
+        .join("");
+
+      packsGrid.querySelectorAll(".pack").forEach((el, i) => {
+        el.onclick = () => {
+          packsGrid.querySelectorAll(".pack").forEach(x => x.classList.remove("selected"));
+          el.classList.add("selected");
+          selectedPack = packs[i];
+        };
+      });
+
+      modalBackdrop.classList.add("active");
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("active");
+    }
+
+    async function copyText(text, targetEl) {
+      try {
+        await navigator.clipboard.writeText(text);
+        targetEl.textContent = "Nusxalandi!";
+      } catch {
+        targetEl.textContent = text;
+      }
+    }
+
+    function proceedToPayment() {
+      const gmail = playerGmailInput.value.trim();
+      const id = playerIdInput.value.trim();
+      const errEl = document.getElementById("formError");
+
+      if (!/^[a-z0-9._%+-]+@gmail\.com$/i.test(gmail)) {
+        errEl.textContent = "To‘g‘ri @gmail.com manzil kiriting.";
+        return;
+      }
+      if (!id) {
+        errEl.textContent = "O‘yinchi ID kiriting.";
+        return;
+      }
+
+      errEl.textContent = "";
+      localStorage.setItem("qd_gmail", gmail);
+      document.getElementById("orderSummary").innerHTML =
+        `<strong>${escapeHtml(currentGame[0])}</strong> • ID: <strong>${escapeHtml(id)}</strong><br>${escapeHtml(selectedPack[0])} ${escapeHtml(currentGame[2])} (${escapeHtml(selectedPack[1])})`;
+      document.getElementById("stepSelect").classList.add("hidden");
+      document.getElementById("stepPayment").classList.remove("hidden");
+    }
+
+    document.getElementById("toPaymentBtn").onclick = proceedToPayment;
+    [playerGmailInput, playerIdInput].forEach(inp => {
+      inp.addEventListener("keydown", e => {
+        if (e.key === "Enter") proceedToPayment();
+      });
+    });
+
+    document.getElementById("copyCardBtn").onclick = () =>
+      copyText(CARD_NUMBER, document.getElementById("copyStatus"));
+
+    document.getElementById("confirmPaidBtn").onclick = () => {
+      const gmail = playerGmailInput.value.trim();
+      const id = playerIdInput.value.trim();
+      const orderId = "QD-" + Math.floor(100000 + Math.random() * 900000);
+      lastReceipt = `${orderId} | ${currentGame[0]} | ${gmail} | ID:${id} | ${selectedPack[0]} ${currentGame[2]} | ${CARD_NUMBER}`;
+      document.getElementById("statusOrderId").innerHTML =
+        `Buyurtma: <strong>${escapeHtml(orderId)}</strong><br>Tekshiruv navbatida (admin tasdiqlaydi).`;
+      document.getElementById("stepPayment").classList.add("hidden");
+      document.getElementById("stepStatus").classList.remove("hidden");
+    };
+
+    document.getElementById("copyReceiptBtn").onclick = () =>
+      copyText(lastReceipt, document.getElementById("receiptStatus"));
+
+    document.getElementById("backBtn").onclick = () => {
+      document.getElementById("stepPayment").classList.add("hidden");
+      document.getElementById("stepSelect").classList.remove("hidden");
+    };
+
+    document.getElementById("closeModal").onclick = closeModal;
+    document.getElementById("doneBtn").onclick = closeModal;
+    modalBackdrop.addEventListener("click", e => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    document.getElementById("refreshPageBtn").onclick = () => {
+      searchInput.value = "";
+      renderGames();
+    };
+    searchInput.oninput = e => renderGames(e.target.value);
+
+    renderGames();
+  </script>
+</body>
+</html>
