@@ -311,3 +311,56 @@
   </script>
 </body>
 </html>
+<script>
+  (function () {
+    const GAME_IMAGES = {
+      "Standoff 2": "4346.jpg",
+      "PUBG Mobile": "assets/pubg.jpg",
+      "Free Fire": "assets/freefire.jpg",
+      "Mobile Legends": "assets/mlbb.jpg",
+      "Brawl Stars": "assets/brawlstars.jpg",
+      "Roblox": "assets/roblox.jpg",
+      "Minecraft": "assets/minecraft.jpg",
+      "Genshin Impact": "assets/genshin.jpg",
+      "COD Mobile": "assets/codm.jpg",
+      "Clash Royale": "assets/clashroyale.jpg",
+      "Clash of Clans": "assets/coc.jpg",
+      "Fortnite": "assets/fortnite.jpg",
+      "Valorant": "assets/valorant.jpg",
+      "CS2": "assets/cs2.jpg",
+      "Dota 2": "assets/dota2.jpg",
+      "EA FC Mobile": "assets/eafc.jpg",
+      "eFootball": "assets/efootball.jpg",
+      "Apex Legends": "assets/apex.jpg",
+      "Honkai: Star Rail": "assets/hsr.jpg",
+      "Rocket League": "assets/rocketleague.jpg"
+    };
+
+    function applyGameImages() {
+      document.querySelectorAll("#gamesGrid .game-card").forEach((card) => {
+        const nameEl = card.querySelector(".game-name");
+        const artEl = card.querySelector(".game-art");
+        if (!nameEl || !artEl) return;
+        const src = GAME_IMAGES[nameEl.textContent.trim()];
+        if (!src) return;
+        let img = artEl.querySelector("img");
+        if (!img) {
+          img = document.createElement("img");
+          img.loading = "lazy";
+          img.alt = nameEl.textContent.trim();
+          img.onerror = function () { this.remove(); };
+          artEl.appendChild(img);
+        }
+        if (img.getAttribute("src") !== src) {
+          img.setAttribute("src", src);
+        }
+      });
+    }
+
+    const grid = document.getElementById("gamesGrid");
+    if (grid) {
+      new MutationObserver(applyGameImages).observe(grid, { childList: true, subtree: true });
+    }
+    applyGameImages();
+  })();
+</script>
