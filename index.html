@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Qudratilla — Donat Do‘koni</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: radial-gradient(circle at top left, #1e293b, #0d0f12 45%, #090a0d 100%);
+      color: #f3f4f6; min-height: 100vh; padding: 16px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 0 20px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 18px;
+    }
+    header h1 {
+      font-size: 22px; background: linear-gradient(90deg, #ffffff, #38bdf8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .badge {
+      background: rgba(56, 189, 248, 0.15); color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.3); font-size: 12px; padding: 6px 12px; border-radius: 999px; font-weight: 600;
+    }
+    .toolbar { display: flex; gap: 10px; margin-bottom: 18px; align-items: center; }
+    .search-box { flex: 1; }
+    .search-box input {
+      width: 100%; padding: 13px 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(23, 26, 33, 0.85); color: #fff; font-size: 14px; outline: none;
+    }
+    .refresh-btn {
+      padding: 13px 16px; border-radius: 14px; border: 1px solid rgba(56,189,248,0.45);
+      background: rgba(255,255,255,0.08); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+    .game-card {
+      background: rgba(23, 26, 33, 0.92); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px; overflow: hidden; cursor: pointer;
+    }
+    .game-art { height: 104px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900; color: #fff; }
+    .game-info { padding: 11px 10px 13px; text-align: center; }
+    .game-name { font-size: 13.5px; font-weight: 700; margin-bottom: 3px; }
+    .game-currency { font-size: 11.5px; color: #94a3b8; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.active { display: flex; }
+    .modal { width: 100%; max-width: 430px; background: #14171f; border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 22px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .close-btn { background: rgba(255,255,255,0.08); color: #fff; border: 0; width: 32px; height: 32px; border-radius: 10px; cursor: pointer; font-size: 18px; }
+    .step-label { font-size: 12px; color: #9ca3af; margin: 10px 0 5px; display: block; }
+    input.field { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: #0b0d12; color: #fff; font-size: 14px; }
+    .packs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .pack { background: #0b0d12; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 11px; text-align: center; cursor: pointer; font-size: 13px; }
+    .pack.selected { border-color: #38bdf8; background: rgba(56, 189, 248, 0.12); }
+    .btn { width: 100%; border: 0; border-radius: 12px; padding: 13px; font-size: 14.5px; font-weight: 600; cursor: pointer; margin-top: 10px; }
+    .btn-primary { background: linear-gradient(90deg, #38bdf8, #2563eb); color: #fff; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-secondary { background: rgba(255,255,255,0.08); color: #fff; }
+    .payment-box { background: #0b0d12; border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 15px; margin-top: 8px; text-align: center; }
+    .card-number { font-size: 19px; font-weight: 700; padding: 11px; background: #171a21; border-radius: 12px; margin-bottom: 10px; }
+    .status { font-size: 13px; color: #4ade80; min-height: 18px; margin-top: 8px; }
+    .error { color: #f87171; font-size: 12px; margin-top: 6px; min-height: 16px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Qudratilla</h1>
+      <span class="badge">20 ta Top O‘yin</span>
+    </header>
+    <div class="toolbar">
+      <div class="search-box"><input type="text" id="searchInput" placeholder="O‘yin nomini qidiring..." /></div>
+      <button class="refresh-btn" id="refreshPageBtn" type="button">Yangilash</button>
+    </div>
+    <div class="grid" id="gamesGrid"></div>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">O‘yin nomi</h2>
+        <button class="close-btn" id="closeModal" type="button">×</button>
+      </div>
+      <div id="stepSelect">
+        <label class="step-label" for="playerGmail">Gmail manzilingiz</label>
+        <input type="email" id="playerGmail" class="field" placeholder="masalan: ism@gmail.com" />
+        <label class="step-label" for="playerId">O‘yinchi ID</label>
+        <input type="text" id="playerId" class="field" placeholder="Masalan: 123456789" />
+        <span class="step-label">Paketni tanlang</span>
+        <div class="packs" id="packsGrid"></div>
+        <div class="error" id="formError"></div>
+        <button class="btn btn-primary" id="toPaymentBtn" type="button">To‘lov bo‘limiga o‘tish</button>
+      </div>
+      <div id="stepPayment" class="hidden">
+        <div class="payment-box">
+          <div id="orderSummary" style="margin-bottom:10px;font-size:13px;"></div>
+          <div class="card-number" id="cardNumberBox">544081001926</div>
+          <button class="btn btn-primary" id="copyCardBtn" type="button">Kartani nusxalash</button>
+          <button class="btn btn-success" id="confirmPaidBtn" type="button">To‘lov qildim</button>
+          <div class="status" id="copyStatus"></div>
+        </div>
+        <button class="btn btn-secondary" id="backBtn" type="button">Orqaga</button>
+      </div>
+      <div id="stepStatus" class="hidden">
+        <div class="payment-box">
+          <div id="statusOrderId" style="font-size:13px;line-height:1.6;"></div>
+          <button class="btn btn-primary" id="copyReceiptBtn" type="button">Chekni nusxalash</button>
+          <div class="status" id="receiptStatus"></div>
+        </div>
+        <button class="btn btn-secondary" id="doneBtn" type="button">Yopish</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CARD_NUMBER = "544081001926";
+    const games = [
+      ["Standoff 2", "SO2", "Gold", "#b45309"], ["PUBG Mobile", "PUBG", "UC", "#a16207"],
+      ["Free Fire", "FF", "Olmos", "#b91c1c"], ["Mobile Legends", "MLBB", "Olmos", "#1d4ed8"],
+      ["Brawl Stars", "BS", "Gem", "#ea580c"], ["Roblox", "RBX", "Robux", "#334155"],
+      ["Minecraft", "MC", "Coin", "#15803d"], ["Genshin Impact", "GI", "Genesis", "#4338ca"],
+      ["COD Mobile", "CODM", "CP", "#475569"], ["Clash Royale", "CR", "Gem", "#2563eb"],
+      ["Clash of Clans", "COC", "Gem", "#c2410c"], ["Fortnite", "FN", "V-Bucks", "#7e22ce"],
+      ["Valorant", "VAL", "VP", "#be123c"], ["CS2", "CS2", "Steam", "#0f766e"],
+      ["Dota 2", "D2", "Steam", "#991b1b"], ["EA FC Mobile", "FC", "Point", "#047857"],
+      ["eFootball", "EF", "Coin", "#0369a1"], ["Apex Legends", "APEX", "Coin", "#9f1239"],
+      ["Honkai: Star Rail", "HSR", "Shard", "#4f46e5"], ["Rocket League", "RL", "Credit", "#0284c7"]
+    ];
+    const packs = [["60/100", "15 000 so‘m"], ["300", "70 000 so‘m"], ["1000", "135 000 so‘m"], ["3000", "390 000 so‘m"]];
+
+    const gamesGrid = document.getElementById("gamesGrid");
+    const searchInput = document.getElementById("searchInput
